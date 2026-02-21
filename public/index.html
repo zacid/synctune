@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncTune — Listen Together</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%230a0a0f' width='32' height='32' rx='6'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23e8ff47' font-family='system-ui'>♪</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2e;
+      --accent: #e8ff47;
+      --accent2: #ff6b6b;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      overflow: hidden;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridFloat 20s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridFloat {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(60px); }
+    }
+
+    /* Glow blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    .blob-1 {
+      width: 500px; height: 500px;
+      background: var(--accent);
+      top: -100px; left: -100px;
+      animation: blobMove1 15s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 400px; height: 400px;
+      background: var(--accent2);
+      bottom: -100px; right: -100px;
+      animation: blobMove2 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes blobMove1 {
+      to { transform: translate(100px, 80px); }
+    }
+    @keyframes blobMove2 {
+      to { transform: translate(-80px, -60px); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 2rem;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.1s forwards;
+    }
+
+    h1 {
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.2s forwards;
+    }
+
+    h1 span {
+      color: var(--accent);
+      display: inline-block;
+      position: relative;
+    }
+
+    h1 span::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: underlineIn 0.5s ease 0.9s forwards;
+    }
+
+    @keyframes underlineIn {
+      to { transform: scaleX(1); }
+    }
+
+    .tagline {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 3.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.35s forwards;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 0;
+      width: 100%;
+      max-width: 480px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.5s forwards;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      padding: 1rem 1.25rem;
+      outline: none;
+      transition: border-color 0.2s;
+      border-radius: 4px 0 0 4px;
+    }
+
+    input[type="text"]::placeholder { color: var(--muted); }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    .btn-create {
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 1rem 1.5rem;
+      cursor: pointer;
+      border-radius: 0 4px 4px 0;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-create:hover { background: #d4eb30; }
+    .btn-create:active { transform: scale(0.98); }
+
+    .join-link {
+      margin-top: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.65s forwards;
+    }
+
+    .join-link a { color: var(--accent); text-decoration: none; }
+    .join-link a:hover { text-decoration: underline; }
+
+    .features {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.8s forwards;
+    }
+
+    .feature {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feature-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="container">
+    <div class="eyebrow">// synchronized listening</div>
+    <h1>Sync<span>Tune</span></h1>
+    <p class="tagline">Listen to YouTube together, perfectly in sync.</p>
+
+    <form class="form-row" id="createForm">
+      <input type="text" id="nameInput" placeholder="Your name" maxlength="20" autocomplete="off" />
+      <button type="submit" class="btn-create">Create Room →</button>
+    </form>
+
+    <p class="join-link">Have a link? <a href="#" id="joinHelp">Just open it in your browser.</a></p>
+
+    <div class="features">
+      <div class="feature"><div class="feature-dot"></div>Real-time sync</div>
+      <div class="feature"><div class="feature-dot"></div>Shared playlist</div>
+      <div class="feature"><div class="feature-dot"></div>Live chat</div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('createForm');
+    const nameInput = document.getElementById('nameInput');
+
+    // Store name across sessions
+    nameInput.value = localStorage.getItem('synctune-name') || '';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      if (name) localStorage.setItem('synctune-name', name);
+
+      // Generate a room ID and redirect
+      const roomId = Math.random().toString(36).slice(2, 8);
+      const params = name ? `?name=${encodeURIComponent(name)}` : '';
+      window.location.href = `/room/${roomId}${params}`;
+    });
+  </script>
+</body>
+</html>
