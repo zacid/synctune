@@ -162,7 +162,10 @@ function onPlayerStateChange(e) {
 }
 
 function applyRemotePlayback({ action, timestamp, videoId }) {
-  setRemoteFlag();
+  // Use longer suppress for 'load' so the friend's newly loaded player doesn't
+  // emit PAUSED when it becomes ready (which would broadcast pause to the leader).
+  const suppressMs = action === 'load' ? 2500 : 600;
+  setRemoteFlag(suppressMs);
 
   if (action === 'load') {
     loadVideo(videoId, timestamp || 0, false);
@@ -191,10 +194,10 @@ function loadVideo(videoId, startSeconds = 0, autoplay = false) {
   initPlayer(videoId, startSeconds, autoplay);
 }
 
-function setRemoteFlag() {
+function setRemoteFlag(durationMs = 600) {
   isRemoteAction = true;
   clearTimeout(remoteActionTimeout);
-  remoteActionTimeout = setTimeout(() => { isRemoteAction = false; }, 600);
+  remoteActionTimeout = setTimeout(() => { isRemoteAction = false; }, durationMs);
 }
 
 // ─── Progress Bar ─────────────────────────────────────────────────────────────
